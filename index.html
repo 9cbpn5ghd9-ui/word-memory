@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>不同呈现时长对词语短时记忆效果的影响</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #f5f7fb;
+    color: #1f2937;
+    line-height: 1.7;
+  }
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 28px 18px 60px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  h1 {
+    font-size: 26px;
+    margin: 0 0 12px;
+    text-align: center;
+  }
+  h2 {
+    font-size: 20px;
+    margin-top: 0;
+  }
+  .muted { color: #6b7280; font-size: 14px; }
+  .notice {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin: 16px 0;
+  }
+  label {
+    display: block;
+    font-weight: 600;
+    margin: 16px 0 6px;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+  }
+  input[type="text"]:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+  .btn {
+    display: inline-block;
+    border: none;
+    background: #2563eb;
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 18px;
+  }
+  .btn:hover { background: #1d4ed8; }
+  .btn.secondary {
+    background: #64748b;
+  }
+  .btn.secondary:hover { background: #475569; }
+  .btn:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+  }
+  .center { text-align: center; }
+  .word-box {
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed #cbd5e1;
+    border-radius: 16px;
+    margin: 22px 0;
+    background: #f8fafc;
+  }
+  .word {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: 4px;
+  }
+  .status {
+    font-size: 18px;
+    color: #374151;
+    text-align: center;
+  }
+  .answer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .answer-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .answer-item span {
+    font-size: 14px;
+    color: #4b5563;
+    font-weight: 600;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid #e5e7eb;
+    padding: 9px 10px;
+    text-align: center;
+  }
+  th { background: #f1f5f9; }
+  .hidden { display: none; }
+  .tip {
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: 8px;
+  }
+  .feedback-item {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 12px;
+    background: #f9fafb;
+  }
+  .feedback-item.correct {
+    border-color: #86efac;
+    background: #f0fdf4;
+  }
+  .feedback-item.wrong {
+    border-color: #fca5a5;
+    background: #fef2f2;
+  }
+  .feedback-status {
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .feedback-item.correct .feedback-status { color: #15803d; }
+  .feedback-item.wrong .feedback-status { color: #b91c1c; }
+  .feedback-detail {
+    font-size: 14px;
+    color: #374151;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 开始页 -->
+  <section id="startPage" class="card">
+    <h1>不同呈现时长对词语短时记忆效果的影响</h1>
+    <p class="muted center">线上短时记忆实验</p>
+
+    <div class="notice">
+      <strong>实验说明：</strong>
+      实验共有 3 轮，每轮屏幕会依次呈现 5 个英文单词。单词消失后，请在输入框中填写你记得的单词。
+      每轮单词呈现时间分别为 1 秒、3 秒、5 秒，顺序由系统随机安排。
+    </div>
+
+    <label for="participantName">昵称</label>
+    <input id="participantName" type="text" placeholder="请输入昵称" autocomplete="off">
+
+    <label class="center" style="margin-top:18px;">
+      <input type="checkbox" id="consent" style="width:auto;margin-right:8px;">
+      我已阅读实验说明，并自愿参加本次实验。
+    </label>
+
+    <div class="center">
+      <button class="btn" id="startBtn">开始实验</button>
+    </div>
+  </section>
+
+  <!-- 实验页 -->
+  <section id="experimentPage" class="card hidden">
+    <h2 id="roundTitle">第 1 轮</h2>
+    <p class="status" id="roundInfo">准备开始</p>
+
+    <div class="word-box">
+      <div class="word" id="displayWord">准备</div>
+    </div>
+
+    <div id="answerArea" class="hidden">
+      <h2>请填写你记得的词语</h2>
+      <p class="muted">请严格按照单词出现的先后顺序，依次填入对应空格；顺序错误或填错单词都不计为正确。大小写不影响判分，但错别字会影响判分，请尽量填写准确。</p>
+      <div class="answer-grid" id="answerGrid"></div>
+      <div class="center">
+        <button class="btn" id="submitAnswerBtn">提交本轮答案</button>
+      </div>
+    </div>
+
+    <div id="feedbackArea" class="hidden">
+      <h2>本轮答题反馈</h2>
+      <p class="muted" id="feedbackSummary"></p>
+      <div class="answer-grid" id="feedbackGrid"></div>
+    </div>
+
+    <div id="waitArea" class="hidden center">
+      <p class="status">本轮完成。休息后点击按钮进入下一轮。</p>
+      <button class="btn" id="nextRoundBtn">进入下一轮</button>
+    </div>
+  </section>
+
+  <!-- 结果页 -->
+  <section id="resultPage" class="card hidden">
+    <h1>实验完成</h1>
+    <p class="muted">以下是本次实验的初步结果。请点击按钮导出 CSV 数据，交给实验负责人。</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>轮次</th>
+          <th>呈现时长</th>
+          <th>正确数</th>
+          <th>总词数</th>
+          <th>正确率</th>
+          <th>答题时间</th>
+          <th>逐题情况</th>
+        </tr>
+      </thead>
+      <tbody id="resultTableBody"></tbody>
+    </table>
+
+    <div class="center">
+      <button class="btn" id="exportBtn">导出 CSV 数据</button>
+      <button class="btn secondary" id="restartBtn">重新开始</button>
+    </div>
+    <p class="tip">提示：数据只保存在当前浏览器页面中，关闭页面前请先导出。</p>
+  </section>
+
+</div>
+
+<script>
+  // 英文单词题库：每次实验随机抽取 15 个，并分成 3 组
+  const wordPool = [
+    "apple", "river", "chair", "bread", "cloud",
+    "table", "green", "horse", "music", "stone",
+    "paper", "water", "house", "light", "plant",
+    "book", "school", "friend", "window", "flower",
+    "happy", "tiger", "phone", "garden", "milk",
+    "train", "pencil", "garden", "basket", "weather"
+  ];
+
+  let wordGroups = [];
+
+  // 三种呈现时长，单位：毫秒
+  const durations = [1000, 3000, 5000];
+
+  const startPage = document.getElementById("startPage");
+  const experimentPage = document.getElementById("experimentPage");
+  const resultPage = document.getElementById("resultPage");
+
+  const participantNameInput = document.getElementById("participantName");
+  const consentInput = document.getElementById("consent");
+  const startBtn = document.getElementById("startBtn");
+
+  const roundTitle = document.getElementById("roundTitle");
+  const roundInfo = document.getElementById("roundInfo");
+  const displayWord = document.getElementById("displayWord");
+  const answerArea = document.getElementById("answerArea");
+  const answerGrid = document.getElementById("answerGrid");
+  const waitArea = document.getElementById("waitArea");
+  const feedbackArea = document.getElementById("feedbackArea");
+  const feedbackSummary = document.getElementById("feedbackSummary");
+  const feedbackGrid = document.getElementById("feedbackGrid");
+  const submitAnswerBtn = document.getElementById("submitAnswerBtn");
+  const nextRoundBtn = document.getElementById("nextRoundBtn");
+
+  const resultTableBody = document.getElementById("resultTableBody");
+  const exportBtn = document.getElementById("exportBtn");
+  const restartBtn = document.getElementById("restartBtn");
+
+  let participantName = "";
+  let currentRound = 0;
+  let currentOrder = [];
+  let currentWords = [];
+  let currentDuration = 0;
+  let answerStartTime = 0;
+  let results = [];
+  let timer = null;
+  let roundSubmitted = false;
+
+  function shuffle(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function normalizeText(text) {
+    return text.trim().replace(/\s+/g, "").toLowerCase();
+  }
+
+  function showOnly(element) {
+    [startPage, experimentPage, resultPage].forEach(page => page.classList.add("hidden"));
+    element.classList.remove("hidden");
+  }
+
+  function buildRandomGroups() {
+    const selectedWords = shuffle(wordPool).slice(0, 15);
+    wordGroups = [
+      selectedWords.slice(0, 5),
+      selectedWords.slice(5, 10),
+      selectedWords.slice(10, 15)
+    ];
+  }
+
+  function startExperiment() {
+    participantName = normalizeText(participantNameInput.value);
+
+    if (!participantName) {
+      alert("请填写昵称。");
+      return;
+    }
+    if (!consentInput.checked) {
+      alert("请先勾选同意参加实验。");
+      return;
+    }
+
+    currentRound = 0;
+    buildRandomGroups();
+    currentOrder = shuffle([0, 1, 2]);
+    results = [];
+
+    showOnly(experimentPage);
+    startRound();
+  }
+
+  function startRound() {
+    clearTimeout(timer);
+
+    const groupIndex = currentOrder[currentRound];
+    currentDuration = durations[currentRound];
+    currentWords = shuffle(wordGroups[groupIndex]);
+
+    roundTitle.textContent = `第 ${currentRound + 1} 轮`;
+    roundInfo.textContent = `本轮词语呈现时间：${currentDuration / 1000} 秒`;
+
+    roundSubmitted = false;
+    answerArea.classList.add("hidden");
+    waitArea.classList.add("hidden");
+    feedbackArea.classList.add("hidden");
+    displayWord.textContent = "准备";
+
+    timer = setTimeout(() => showWords(0), 1000);
+  }
+
+  function showWords(index) {
+    if (index >= currentWords.length) {
+      showAnswerArea();
+      return;
+    }
+
+    displayWord.textContent = currentWords[index];
+
+    timer = setTimeout(() => {
+      displayWord.textContent = " ";
+      timer = setTimeout(() => showWords(index + 1), 250);
+    }, currentDuration);
+  }
+
+  function showAnswerArea() {
+    displayWord.textContent = "请回忆";
+    answerArea.classList.remove("hidden");
+    answerGrid.innerHTML = "";
+
+    for (let i = 0; i < currentWords.length; i++) {
+      const item = document.createElement("div");
+      item.className = "answer-item";
+
+      const label = document.createElement("span");
+      label.textContent = `单词 ${i + 1}`;
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = "输入记得的英文单词";
+      input.dataset.index = i;
+
+      item.appendChild(label);
+      item.appendChild(input);
+      answerGrid.appendChild(item);
+    }
+
+    answerStartTime = performance.now();
+    setTimeout(() => answerGrid.querySelector("input").focus(), 100);
+  }
+
+  function submitAnswer() {
+    if (roundSubmitted) return;
+    const inputs = answerGrid.querySelectorAll("input");
+    const answers = Array.from(inputs).map(input => normalizeText(input.value));
+
+    const validAnswers = answers.filter(value => value !== "");
+    if (validAnswers.length === 0) {
+      alert("请至少填写一个词语。");
+      return;
+    }
+
+    let correctCount = 0;
+    const positionResults = [];
+
+    for (let i = 0; i < currentWords.length; i++) {
+      const expected = normalizeText(currentWords[i]);
+      const given = answers[i] || "";
+      const isCorrect = given === expected;
+      positionResults.push(isCorrect);
+      if (isCorrect) {
+        correctCount++;
+      }
+    }
+
+    const answerTime = ((performance.now() - answerStartTime) / 1000).toFixed(2);
+    const accuracy = (correctCount / currentWords.length * 100).toFixed(1);
+
+    results.push({
+      participantName,
+      round: currentRound + 1,
+      duration: currentDuration / 1000,
+      words: currentWords.join("|"),
+      answers: answers.join("|"),
+      correctCount,
+      totalCount: currentWords.length,
+      accuracy,
+      positionResults: positionResults.map(ok => ok ? "1" : "0").join("|"),
+      answerTime,
+      submitTime: new Date().toLocaleString("zh-CN")
+    });
+
+    roundSubmitted = true;
+    answerArea.classList.add("hidden");
+    showFeedback(answers, positionResults, correctCount, accuracy);
+
+    const nextBtn = document.getElementById("nextRoundBtn");
+    if (currentRound === 0) {
+      nextBtn.textContent = "进入第二轮";
+    } else if (currentRound === 1) {
+      nextBtn.textContent = "进入第三轮";
+    } else {
+      nextBtn.textContent = "查看最终结果";
+    }
+    waitArea.classList.remove("hidden");
+    waitArea.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function showFeedback(answers, positionResults, correctCount, accuracy) {
+    feedbackSummary.textContent = `本轮正确 ${correctCount}/${currentWords.length}，正确率 ${accuracy}%。`;
+    feedbackGrid.innerHTML = "";
+
+    for (let i = 0; i < currentWords.length; i++) {
+      const item = document.createElement("div");
+      item.className = `feedback-item ${positionResults[i] ? "correct" : "wrong"}`;
+
+      const status = document.createElement("div");
+      status.className = "feedback-status";
+      status.textContent = `单词 ${i + 1}：${positionResults[i] ? "正确" : "错误"}`;
+
+      const detail = document.createElement("div");
+      detail.className = "feedback-detail";
+      detail.innerHTML = `正确答案：<strong>${currentWords[i]}</strong><br>你的答案：<strong>${answers[i] || "未填写"}</strong>`;
+
+      item.appendChild(status);
+      item.appendChild(detail);
+      feedbackGrid.appendChild(item);
+    }
+
+    feedbackArea.classList.remove("hidden");
+  }
+
+  function handleNext() {
+    if (!roundSubmitted) return;
+    if (currentRound < 2) {
+      currentRound++;
+      startRound();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    showOnly(resultPage);
+    resultTableBody.innerHTML = "";
+
+    results.forEach(row => {
+      const tr = document.createElement("tr");
+      const words = row.words.split("|");
+      const answers = row.answers.split("|");
+      const marks = row.positionResults.split("|");
+      const details = words.map((word, i) => {
+        const ok = marks[i] === "1";
+        return `<span style="color:${ok ? "#15803d" : "#b91c1c"};font-weight:700;">
+          ${i + 1}. ${ok ? "✓" : "×"} ${word}（你填：${answers[i] || "未填写"}）
+        </span>`;
+      }).join("<br>");
+
+      tr.innerHTML = `
+        <td>${row.round}</td>
+        <td>${row.duration} 秒</td>
+        <td>${row.correctCount}</td>
+        <td>${row.totalCount}</td>
+        <td>${row.accuracy}%</td>
+        <td>${row.answerTime}s</td>
+        <td style="text-align:left;line-height:1.7;">${details}</td>
+      `;
+      resultTableBody.appendChild(tr);
+    });
+  }
+
+  function exportCSV() {
+    const headers = [
+      "昵称", "轮次", "呈现时长(秒)",
+      "目标单词", "被试答案", "正确数", "总词数",
+      "正确率(%)", "逐位置对错", "答题时间(秒)", "提交时间"
+    ];
+
+    const rows = results.map(row => [
+      row.participantName,
+      row.round,
+      row.duration,
+      row.words,
+      row.answers,
+      row.correctCount,
+      row.totalCount,
+      row.accuracy,
+      row.positionResults,
+      row.answerTime,
+      row.submitTime
+    ]);
+
+    const csv = [headers, ...rows]
+      .map(line => line.map(cell => {
+        const text = String(cell ?? "");
+        return `"${text.replace(/"/g, '""')}"`;
+      }).join(","))
+      .join("\n");
+
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `英文单词短时记忆实验_${participantName}_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function restart() {
+    clearTimeout(timer);
+    currentRound = 0;
+    results = [];
+    participantNameInput.value = "";
+    consentInput.checked = false;
+    showOnly(startPage);
+  }
+
+  startBtn.addEventListener("click", startExperiment);
+  submitAnswerBtn.addEventListener("click", submitAnswer);
+  nextRoundBtn.addEventListener("click", handleNext);
+  exportBtn.addEventListener("click", exportCSV);
+  restartBtn.addEventListener("click", restart);
+</script>
+</body>
+</html>
